@@ -13,9 +13,9 @@ TOPDIR ?= $(CURDIR)
 # APP_SHORTNAME sets the short name of the application
 # APP_AUTHOR sets the author of the application
 #-------------------------------------------------------------------------------
-APP_NAME       := CoffeeFlix
-APP_SHORTNAME  := CoffeeFlix
-APP_AUTHOR     := Roastedd
+APP_NAME       := CoffeeTube
+APP_SHORTNAME  := CoffeeTube
+APP_AUTHOR     := CoffeeTube contributors and Roastedd
 
 # Release build by default; `make DEBUG=1` for an unoptimized build with logs
 DEBUG          ?= 0
@@ -35,7 +35,7 @@ include $(DEVKITPRO)/wut/share/wut_rules
 # BOOT_SOUND is the sound that plays during bootup on DRC and TV, leave blank to use default rule
 #-------------------------------------------------------------------------------
 
-TARGET      := coffeeflix
+TARGET      := coffeetube
 BUILD       := build
 
 # Find all subdirectories recursively inside src/

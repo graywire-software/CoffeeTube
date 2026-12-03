@@ -13,10 +13,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, "content", "fonts")
 OUT = os.path.join(ROOT, "branding")
 
-BG_TOP, BG_BOTTOM = (0x12, 0x0E, 0x17), (0x07, 0x06, 0x0A)
-ACCENT, ACCENT2 = (0xFF, 0xA2, 0x4C), (0xFF, 0x5F, 0x6D)
+BG_TOP, BG_BOTTOM = (24, 24, 24), (8, 8, 8)
+ACCENT, ACCENT2 = (255, 0, 0), (215, 0, 0)
 TEXT, TEXT2 = (0xF6, 0xF4, 0xF8), (0xA3, 0x9F, 0xAA)
-CUP = (0x1A, 0x10, 0x16)
+CUP = (255, 255, 255)
 LOCAL_CAFE = ""
 SS = 3  # supersampling factor
 
@@ -92,14 +92,14 @@ def logo(img, cx, cy, r, shadow=True):
 
 
 def wordmark(img, cx, top, size, center=True, x=None):
-    """"Coffee" in white followed by "Flix" in the accent color."""
+    """"Coffee" in white followed by "Tube" in the accent color."""
     f = font("Inter-Bold.otf", size)
     d = ImageDraw.Draw(img)
     w1 = d.textlength("Coffee", font=f)
-    w2 = d.textlength("Flix", font=f)
+    w2 = d.textlength("Tube", font=f)
     x0 = cx * SS - (w1 + w2) / 2 if center else x * SS
     d.text((x0, top * SS), "Coffee", font=f, fill=TEXT + (255,))
-    d.text((x0 + w1, top * SS), "Flix", font=f, fill=ACCENT + (255,))
+    d.text((x0 + w1, top * SS), "Tube", font=f, fill=ACCENT + (255,))
     return (w1 + w2) / SS
 
 
@@ -118,7 +118,7 @@ def finish(img, w, h, name):
     print("wrote", name, out.size)
 
 
-TAGLINE = "Movies · Videos · Live · Radio · Podcasts"
+TAGLINE = "YouTube for Wii U"
 
 
 def splash(w, h, name):

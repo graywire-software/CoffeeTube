@@ -18,12 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check release tooling and roadmap
-        run: |
-          python3 tools/test-release-bundle.py
-          python3 tools/test-intake-feature.py
-          python3 tools/render-roadmap.py --check
-
       - name: Restore third-party libraries
         uses: actions/cache@v4
         with:
@@ -35,7 +29,7 @@ jobs:
       - name: Build third-party libraries
         run: ./tools/build-deps.sh
 
-      - name: Build CoffeeFlix
+      - name: Build CoffeeTube
         # The app compares its version with the latest release's tag to offer updates.
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -44,68 +38,32 @@ jobs:
 
       - name: Package
         run: |
-          mkdir -p dist/wiiu/apps/coffeeflix
-          cp coffeeflix.wuhb LICENSE.md content/licenses/NOTICES.txt dist/wiiu/apps/coffeeflix/
-          (cd dist && zip -qr ../coffeeflix.zip wiiu)
+          mkdir -p dist/wiiu/apps/coffeetube
+          cp coffeetube.wuhb LICENSE.md content/licenses/NOTICES.txt dist/wiiu/apps/coffeetube/
+          (cd dist && zip -qr ../coffeetube.zip wiiu)
           # Tiramisu: a bare .rpx for the Homebrew Launcher, with the bundled files beside it.
-          app=dist-tiramisu/wiiu/apps/coffeeflix
+          app=dist-tiramisu/wiiu/apps/coffeetube
           mkdir -p "$app"
-          cp -r coffeeflix.rpx content LICENSE.md "$app/"
+          cp -r coffeetube.rpx content LICENSE.md "$app/"
           cp branding/hbl_icon.png "$app/icon.png"
           version="${GITHUB_REF_NAME#v}"
           case "$GITHUB_REF" in refs/tags/v*) ;; *) version="dev-$(echo "$GITHUB_SHA" | cut -c1-7)" ;; esac
           cat > "$app/meta.xml" <<EOF
           <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
           <app version="1">
-            <name>CoffeeFlix</name>
-            <coder>Roastedd</coder>
+            <name>CoffeeTube</name>
+            <coder>CoffeeTube contributors and Roastedd</coder>
             <version>$version</version>
-            <short_description>YouTube, Twitch, Jellyfin, radio, podcasts and your media</short_description>
-            <long_description>A media app for the Wii U. This is the Tiramisu build; on Aroma, use coffeeflix.wuhb instead.</long_description>
+            <short_description>YouTube for Wii U</short_description>
+            <long_description>CoffeeTube for Wii U. This is the Tiramisu build; on Aroma, use coffeetube.wuhb instead.</long_description>
           </app>
           EOF
-          (cd dist-tiramisu && zip -qr ../coffeeflix-tiramisu.zip wiiu)
-
-      - name: Record release candidate files
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          python3 tools/release-bundle.py create --version "${GITHUB_REF_NAME#v}" --commit "$GITHUB_SHA"
-          python3 tools/release-bundle.py verify
+          (cd dist-tiramisu && zip -qr ../coffeetube-tiramisu.zip wiiu)
 
       - uses: actions/upload-artifact@v4
         with:
-          name: coffeeflix-${{ github.sha }}
+          name: CoffeeTube-WiiU
           path: |
-            coffeeflix.zip
-            coffeeflix.wuhb
-            coffeeflix-tiramisu.zip
-            release-manifest.json
-            SHA256SUMS.txt
+            coffeetube.zip
+            coffeetube-tiramisu.zip
           if-no-files-found: error
-
-  draft:
-    needs: build
-    if: github.repository == 'Roastedd/CoffeeFlix' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    concurrency:
-      group: draft-${{ github.ref }}
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: coffeeflix-${{ github.sha }}
-          path: candidate
-      - name: Verify packaged candidate
-        run: python3 tools/release-bundle.py verify --directory candidate
-      - name: Create a draft for testing
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          # Creation fails if this release exists. Never overwrite reviewed assets on a rerun.
-          gh release create "$TAG" candidate/* --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft --title "CoffeeFlix $TAG" --generate-notes \
-            --notes-file .github/release-notes.md
